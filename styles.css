@@ -143,3 +143,15 @@ dialog::backdrop{background:rgba(15,26,36,.55)}
 .scap{margin:0;padding:14px max(5vw,16px) 18px;font-size:15px;background:#4f7c80;text-align:center;color:#fbf5e6}
 .swipe{display:none;font-weight:700}
 @media (max-width:1100px){.swipe{display:inline}}
+/* Desktop: the painting fills the width and the intro sits in the open sky on its left.
+   Sizes follow the screen width so text and painting scale together. */
+@media (min-width:1101px){
+  .intro{position:absolute;top:0;left:0;z-index:2;max-width:none;margin:0;padding:3.4vw 0 0 4.6vw}
+  .eyebrow{font-size:clamp(14px,1.05vw,20px);margin-bottom:1vw}
+  .hero h1{font-size:clamp(56px,6.1vw,128px);line-height:.9;max-width:7.2ch}
+  .lede{font-size:clamp(16px,1.2vw,23px);max-width:27ch;margin:1.3vw 0 0}
+  #scene svg{min-width:0;max-height:calc(100vh - 64px)}
+  .scap{font-size:14px;padding:12px 16px 14px}
+  .top{padding-inline:4.6vw}
+  .topin{max-width:none}
+}

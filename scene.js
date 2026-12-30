@@ -7,10 +7,9 @@
   const draw = () => {
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const H = 560, G = 470, TOP = -110, VH = H - TOP;
-    const cw = host.parentElement.clientWidth || 1280;
-    const hpx = Math.min(620, Math.max(460, cw * 0.42));
-    const W = cw < 1100 ? 1600 : Math.max(1600, Math.round(cw * VH / hpx));
-    const OX = (W - 1600) / 2, T = str => `<g transform="translate(${OX},0)">${str}</g>`;
+    /* Fixed 1600-wide painting. On desktop it fills the width and the name sits in the open sky on the left;
+       under 1100px it keeps its size and swipes sideways. */
+    const W = 1600, OX = 0, T = str => str;
     const INK = '#4a3828', PAPER = '#fbf5e6';
     const live = PROJECTS.filter(p => !p.hidden);
     const towers = live.filter(p => !p.group).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)).slice(0, 5);
@@ -28,8 +27,7 @@
     /* Paper, sky, sun and clouds */
     let sky = `<rect x="0" y="${TOP}" width="${W}" height="${G - TOP}" fill="url(#sky)"/>
       <circle cx="${OX + 1330}" cy="250" r="260" fill="url(#sun)"/>`;
-    const clouds = [[180, 20, 1.2], [520, -40, 1], [900, 30, 1.4], [1250, -30, 1], [1480, 90, .8], [700, 140, .7]].map(([x, y, k]) => [x + OX, y, k]);
-    if (OX > 60) clouds.push([OX * .4, 60, .9], [W - OX * .5, -10, 1]);
+    const clouds = [[960, 30, 1.3], [1250, -40, 1], [1490, 80, .8], [820, 150, .6]].map(([x, y, k]) => [x + OX, y, k]);
     sky += `<g filter="url(#soft)">${clouds.map(([x, y, s]) => `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="0" rx="120" ry="26" fill="${PAPER}" opacity=".85"/><ellipse cx="-50" cy="-14" rx="60" ry="24" fill="${PAPER}" opacity=".8"/><ellipse cx="40" cy="-18" rx="70" ry="28" fill="${PAPER}" opacity=".8"/><ellipse cx="0" cy="12" rx="110" ry="10" fill="#d9c7a4" opacity=".5"/></g>`).join('')}</g>`;
 
     /* Far and middle rows, washed out by distance */
@@ -45,9 +43,6 @@
     };
     const filler = [[0, 70, 130], [70, 48, 175], [118, 62, 100], [180, 40, 150], [220, 66, 115], [286, 50, 160], [336, 44, 120]];
     let fill = filler.map(([x, w, h]) => block(x, w, h, pick(washes))).join('');
-    let side = '';
-    for (let x = OX - 10; x > -60;) { const w = 40 + rnd() * 30, h = 90 + rnd() * 90; x -= w; side += block(Math.round(x), Math.round(w), Math.round(h), pick(washes)); }
-    for (let x = OX + 1590; x < W;) { const w = 40 + rnd() * 30, h = 90 + rnd() * 90; side += block(Math.round(x), Math.round(w), Math.round(h), pick(washes)); x += w; }
 
     /* Landmarks: each returns [outline path d, extra svg, tipY, halfWidth] around cx */
     const shapes = [
@@ -58,7 +53,7 @@
       cx => [`M${cx - 50},${G} V${G - 190} q22,-14 44,0 V${G} Z M${cx + 6},${G} V${G - 190} q22,-14 44,0 V${G} Z`, '', G - 200, 50, '#a9744f']
     ];
 
-    const x0 = 560, x1 = 1090, K = 1.28;
+    const x0 = 720, x1 = 1110, K = 1.28;
     const xs = towers.map((_, i) => towers.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (towers.length - 1));
     const tips = [];
     let tower = '', labels = '', clips = '';
@@ -86,7 +81,7 @@
         <text x="${cx - lw / 2 + 26}" y="${ly + 43}" class="ls">${esc(st)}</text></g>`;
     });
     for (let i = 0; i < xs.length - 1; i++) fill += block((xs[i] + xs[i + 1]) / 2 - 26, 52, 150, pick(washes));
-    fill += block(x1 + 72, 46, 170, pick(washes));
+    fill += block(x0 - 130, 52, 140, pick(washes)) + block(x0 - 200, 44, 110, pick(washes));
 
     /* Warehouse: brick, sawtooth roof, painted sign, loading docks */
     const wx = 1220, ww = 366, wy = G - 196;
@@ -116,12 +111,10 @@
     }
 
     /* Elevated train */
-    const deckY = 420, trackEnd = 1000, stnX = 30;
+    const deckY = 420, trackEnd = 1000;
     let pillars = '';
     for (let x = 30; x < trackEnd; x += 90) pillars += `<rect x="${x}" y="${deckY + 10}" width="7" height="${G - deckY - 10}"/><path d="M${x - 14},${deckY + 10} L${x + 3.5},${deckY + 30} L${x + 21},${deckY + 10}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
-    let ext = '';
-    for (let x = OX - 60; x > -20; x -= 90) ext += `<rect x="${x}" y="${deckY + 10}" width="7" height="${G - deckY - 10}"/><path d="M${x - 14},${deckY + 10} L${x + 3.5},${deckY + 30} L${x + 21},${deckY + 10}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
-    const carW = 150, carGap = 10, trainX = stnX + 170;
+    const carW = 150, carGap = 10, trainX = 120;
     let cars = '';
     links.forEach((l, i) => {
       const x = trainX + i * (carW + carGap), web = !/^mailto:/.test(l.url);
@@ -131,9 +124,7 @@
         <text x="${x + carW / 2}" y="${deckY - 20}" class="ct" text-anchor="middle">${esc(l.label)}</text>
         <circle cx="${x + 26}" cy="${deckY}" r="5" fill="${INK}"/><circle cx="${x + carW - 26}" cy="${deckY}" r="5" fill="${INK}"/></a>`;
     });
-    const train = links.length ? `<g aria-hidden="true" fill="${INK}"><rect x="${stnX}" y="${deckY - 64}" width="150" height="9"/><rect x="${stnX + 10}" y="${deckY - 55}" width="6" height="53"/><rect x="${stnX + 134}" y="${deckY - 55}" width="6" height="53"/>
-      <rect x="${stnX + 20}" y="${deckY - 104}" width="110" height="34" rx="3" fill="${PAPER}" stroke="${INK}" stroke-width="1.5"/><text x="${stnX + 75}" y="${deckY - 81}" class="ss" text-anchor="middle">Contact</text></g>
-      ${cars}<circle cx="${trainX + 10}" cy="${deckY - 30}" r="4" fill="#f3d27a"/>` : '';
+    const train = links.length ? `${cars}<circle cx="${trainX + 10}" cy="${deckY - 30}" r="4" fill="#f3d27a"/>` : '';
 
     /* Lake with sailboats and a steamer */
     const boat = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})" stroke="${INK}" stroke-width="1.2"><path d="M-24,0 H24 L16,9 H-16 Z" fill="#5e4b3c"/><path d="M0,-2 V-52 L22,-4 Z" fill="${PAPER}"/><path d="M-3,-4 V-40 L-20,-4 Z" fill="#efe2c4"/></g>`;
@@ -144,15 +135,8 @@
       <g transform="translate(700,${lakeY + 50})" stroke="${INK}" stroke-width="1.2"><path d="M-46,0 H52 L42,12 H-40 Z" fill="#2f2a26"/><rect x="-24" y="-12" width="44" height="12" fill="${PAPER}"/><rect x="2" y="-30" width="9" height="18" fill="#a9583f"/></g>
       <g filter="url(#soft)" fill="#cfc4b0" opacity=".7"><ellipse cx="700" cy="${lakeY + 12}" rx="10" ry="6"/><ellipse cx="682" cy="${lakeY + 6}" rx="14" ry="7"/><ellipse cx="656" cy="${lakeY + 4}" rx="18" ry="7"/></g></g>`;
 
-    /* AI network, drawn like a faint star chart */
-    const skyPts = [[90, 60], [300, -20], [780, -60], [1200, 10], [1420, 120], [1540, 20], [180, 170]];
-    const nodes = tips.concat(skyPts);
-    const edges = new Set();
-    nodes.forEach(([ax, ay], i) => nodes.map(([bx, by], j) => [Math.hypot(ax - bx, ay - by), j]).filter(([, j]) => j !== i).sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, j]) => edges.add([Math.min(i, j), Math.max(i, j)].join())));
-    const net = [...edges].map(k => { const [a, b] = k.split(',').map(Number); return `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}"/>`; }).join('');
-    const dots = nodes.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2"/>`).join('');
 
-    host.innerHTML = `<svg viewBox="0 ${TOP} ${W} ${H - TOP}" role="group" aria-label="Painted Chicago skyline: buildings are projects, the warehouse is work tools, the train cars are contact links">
+    host.innerHTML = `<svg viewBox="0 ${TOP} ${W} ${H - TOP}" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Painted Chicago skyline: buildings are projects, the warehouse is work tools, the train cars are LinkedIn and resume links">
       <defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfdde0"/><stop offset=".55" stop-color="#ecdfc3"/><stop offset="1" stop-color="#f3d9a6"/></linearGradient>
         <radialGradient id="sun"><stop offset="0" stop-color="#f6c77a" stop-opacity=".75"/><stop offset="1" stop-color="#f6c77a" stop-opacity="0"/></radialGradient>
@@ -163,13 +147,11 @@
         ${clips}
       </defs>
       ${sky}
-      ${T(`<g stroke="${INK}" stroke-width="1" opacity=".28">${net}</g><g fill="${INK}" opacity=".45">${dots}</g>`)}
       <g fill="#c7c9bc" opacity=".7" stroke="#9aa39b" stroke-width=".6">${far}</g>
       <g fill="#b3ab94" opacity=".8" stroke="#8a7d66" stroke-width=".8">${mid}</g>
-      <g filter="url(#hand)">${side}${T(fill + tower + wh)}</g>
+      <g filter="url(#hand)">${fill}${tower}${wh}</g>
       ${T(whTop)}
       <rect x="0" y="${G}" width="${W}" height="20" fill="#8c7a63" stroke="${INK}" stroke-width="1.2"/>
-      <g fill="${INK}">${ext}<rect x="0" y="${deckY}" width="${OX}" height="10"/></g>
       ${T(`<g fill="${INK}">${pillars}<rect x="0" y="${deckY}" width="${trackEnd}" height="10"/></g>${train}`)}
       ${lake}
       ${T(labels)}
