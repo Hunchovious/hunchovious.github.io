@@ -41,9 +41,7 @@
 /* Links on the train cars in the skyline (and nowhere else you need to edit). */
 const LINKS = [
   { label: "LinkedIn", url: "https://www.linkedin.com/in/joe-ruzicka" },
-  { label: "Resume", url: "assets/JRuzicka_Resume_2026.pdf" },
-  { label: "GitHub", url: "https://github.com/hunchovious" },
-  { label: "Email", url: "mailto:josephruzicka01@gmail.com" }
+  { label: "Resume", url: "assets/JRuzicka_Resume_2026.pdf" }
 ];
 
 /* Headings for grouped lists. Each key matches a project's "group". */

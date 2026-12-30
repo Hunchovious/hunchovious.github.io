@@ -4,9 +4,13 @@
    You shouldn't need to edit this. */
 {
   const host = document.getElementById('scene');
-  if (host && typeof PROJECTS !== 'undefined') {
+  const draw = () => {
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const W = 1600, H = 560, G = 470, TOP = -110;
+    const H = 560, G = 470, TOP = -110, VH = H - TOP;
+    const cw = host.parentElement.clientWidth || 1280;
+    const hpx = Math.min(620, Math.max(460, cw * 0.42));
+    const W = cw < 1100 ? 1600 : Math.max(1600, Math.round(cw * VH / hpx));
+    const OX = (W - 1600) / 2, T = str => `<g transform="translate(${OX},0)">${str}</g>`;
     const INK = '#4a3828', PAPER = '#fbf5e6';
     const live = PROJECTS.filter(p => !p.hidden);
     const towers = live.filter(p => !p.group).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0)).slice(0, 5);
@@ -23,8 +27,9 @@
 
     /* Paper, sky, sun and clouds */
     let sky = `<rect x="0" y="${TOP}" width="${W}" height="${G - TOP}" fill="url(#sky)"/>
-      <circle cx="1330" cy="250" r="260" fill="url(#sun)"/>`;
-    const clouds = [[180, 20, 1.2], [520, -40, 1], [900, 30, 1.4], [1250, -30, 1], [1480, 90, .8], [700, 140, .7]];
+      <circle cx="${OX + 1330}" cy="250" r="260" fill="url(#sun)"/>`;
+    const clouds = [[180, 20, 1.2], [520, -40, 1], [900, 30, 1.4], [1250, -30, 1], [1480, 90, .8], [700, 140, .7]].map(([x, y, k]) => [x + OX, y, k]);
+    if (OX > 60) clouds.push([OX * .4, 60, .9], [W - OX * .5, -10, 1]);
     sky += `<g filter="url(#soft)">${clouds.map(([x, y, s]) => `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="0" rx="120" ry="26" fill="${PAPER}" opacity=".85"/><ellipse cx="-50" cy="-14" rx="60" ry="24" fill="${PAPER}" opacity=".8"/><ellipse cx="40" cy="-18" rx="70" ry="28" fill="${PAPER}" opacity=".8"/><ellipse cx="0" cy="12" rx="110" ry="10" fill="#d9c7a4" opacity=".5"/></g>`).join('')}</g>`;
 
     /* Far and middle rows, washed out by distance */
@@ -40,6 +45,9 @@
     };
     const filler = [[0, 70, 130], [70, 48, 175], [118, 62, 100], [180, 40, 150], [220, 66, 115], [286, 50, 160], [336, 44, 120]];
     let fill = filler.map(([x, w, h]) => block(x, w, h, pick(washes))).join('');
+    let side = '';
+    for (let x = OX - 10; x > -60;) { const w = 40 + rnd() * 30, h = 90 + rnd() * 90; x -= w; side += block(Math.round(x), Math.round(w), Math.round(h), pick(washes)); }
+    for (let x = OX + 1590; x < W;) { const w = 40 + rnd() * 30, h = 90 + rnd() * 90; side += block(Math.round(x), Math.round(w), Math.round(h), pick(washes)); x += w; }
 
     /* Landmarks: each returns [outline path d, extra svg, tipY, halfWidth] around cx */
     const shapes = [
@@ -82,7 +90,7 @@
 
     /* Warehouse: brick, sawtooth roof, painted sign, loading docks */
     const wx = 1220, ww = 366, wy = G - 196;
-    let wh = '';
+    let wh = '', whTop = '';
     if (docks.length) {
       const teeth = 7, ts = ww / teeth;
       let roof = `M${wx},${wy}`;
@@ -92,14 +100,14 @@
       wh += `<path d="${roof} Z" fill="#7a4a36" stroke="${INK}" stroke-width="1.3"/><rect x="${wx}" y="${wy}" width="${ww}" height="${G - wy}" fill="#a9583f"/>
         <g stroke="#7a3f2b" stroke-width=".8" opacity=".55">${bricks}</g>
         <rect x="${wx + ww * .7}" y="${wy}" width="${ww * .3}" height="${G - wy}" fill="url(#hatch)"/>
-        <rect x="${wx}" y="${wy}" width="${ww}" height="${G - wy}" fill="none" stroke="${INK}" stroke-width="1.4"/>
-        <rect x="${wx + 20}" y="${wy + 12}" width="${ww - 40}" height="36" rx="3" fill="#2f5d50" stroke="${INK}" stroke-width="1.3"/>
+        <rect x="${wx}" y="${wy}" width="${ww}" height="${G - wy}" fill="none" stroke="${INK}" stroke-width="1.4"/>`;
+      whTop += `<rect x="${wx + 20}" y="${wy + 12}" width="${ww - 40}" height="36" rx="3" fill="#2f5d50" stroke="${INK}" stroke-width="1.3"/>
         <text x="${wx + ww / 2}" y="${wy + 36}" class="wsign" text-anchor="middle">${esc(groupName.toUpperCase())} · WORK TOOLS</text>`;
       const dw = ww / docks.length;
       docks.forEach((p, i) => {
         const dx = wx + i * dw + dw / 2, doorW = Math.min(78, dw - 18);
         const slats = [0, 1, 2, 3, 4, 5].map(k => `<line x1="${dx - doorW / 2}" x2="${dx + doorW / 2}" y1="${G - 62 + k * 10}" y2="${G - 62 + k * 10}"/>`).join('');
-        wh += `<a href="#${esc(p.id)}" class="dock" aria-label="${esc(p.title)}: open">
+        whTop += `<a href="#${esc(p.id)}" class="dock" aria-label="${esc(p.title)}: open">
           <rect class="plate" x="${dx - dw / 2 + 5}" y="${wy + 62}" width="${dw - 10}" height="32" rx="3"/>
           <text x="${dx}" y="${wy + 83}" class="dl" text-anchor="middle">${esc(name(p))}</text>
           <rect class="door" x="${dx - doorW / 2}" y="${G - 72}" width="${doorW}" height="72" stroke="${INK}" stroke-width="1.3"/>
@@ -111,10 +119,12 @@
     const deckY = 420, trackEnd = 1000, stnX = 30;
     let pillars = '';
     for (let x = 30; x < trackEnd; x += 90) pillars += `<rect x="${x}" y="${deckY + 10}" width="7" height="${G - deckY - 10}"/><path d="M${x - 14},${deckY + 10} L${x + 3.5},${deckY + 30} L${x + 21},${deckY + 10}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+    let ext = '';
+    for (let x = OX - 60; x > -20; x -= 90) ext += `<rect x="${x}" y="${deckY + 10}" width="7" height="${G - deckY - 10}"/><path d="M${x - 14},${deckY + 10} L${x + 3.5},${deckY + 30} L${x + 21},${deckY + 10}" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
     const carW = 150, carGap = 10, trainX = stnX + 170;
     let cars = '';
     links.forEach((l, i) => {
-      const x = trainX + i * (carW + carGap), web = /^https?:/.test(l.url);
+      const x = trainX + i * (carW + carGap), web = !/^mailto:/.test(l.url);
       cars += `<a href="${esc(l.url)}" class="car"${web ? ' target="_blank" rel="noopener"' : ''} aria-label="${esc(l.label)}">
         <rect class="body" x="${x}" y="${deckY - 46}" width="${carW}" height="44" rx="${i === 0 ? 14 : 5}"/>
         <rect x="${x + 4}" y="${deckY - 12}" width="${carW - 8}" height="4" fill="#c9a24a"/>
@@ -130,9 +140,9 @@
     const lakeY = G + 20;
     const lake = `<rect x="0" y="${lakeY}" width="${W}" height="${H - lakeY}" fill="url(#lake)"/>
       <g stroke="${PAPER}" stroke-width="1.2" opacity=".45">${[0, 1, 2, 3].map(k => `<line x1="0" x2="${W}" y1="${lakeY + 10 + k * 11}" y2="${lakeY + 10 + k * 11}" stroke-dasharray="${26 + k * 8} ${18 + k * 6}"/>`).join('')}</g>
-      ${boat(1080, lakeY + 26, .8)}${boat(1450, lakeY + 34, 1)}${boat(240, lakeY + 30, .7)}
+      <g transform="translate(${OX},0)">${boat(1080, lakeY + 26, .8)}${boat(1450, lakeY + 34, 1)}${boat(240, lakeY + 30, .7)}
       <g transform="translate(700,${lakeY + 50})" stroke="${INK}" stroke-width="1.2"><path d="M-46,0 H52 L42,12 H-40 Z" fill="#2f2a26"/><rect x="-24" y="-12" width="44" height="12" fill="${PAPER}"/><rect x="2" y="-30" width="9" height="18" fill="#a9583f"/></g>
-      <g filter="url(#soft)" fill="#cfc4b0" opacity=".7"><ellipse cx="700" cy="${lakeY + 12}" rx="10" ry="6"/><ellipse cx="682" cy="${lakeY + 6}" rx="14" ry="7"/><ellipse cx="656" cy="${lakeY + 4}" rx="18" ry="7"/></g>`;
+      <g filter="url(#soft)" fill="#cfc4b0" opacity=".7"><ellipse cx="700" cy="${lakeY + 12}" rx="10" ry="6"/><ellipse cx="682" cy="${lakeY + 6}" rx="14" ry="7"/><ellipse cx="656" cy="${lakeY + 4}" rx="18" ry="7"/></g></g>`;
 
     /* AI network, drawn like a faint star chart */
     const skyPts = [[90, 60], [300, -20], [780, -60], [1200, 10], [1420, 120], [1540, 20], [180, 170]];
@@ -153,18 +163,24 @@
         ${clips}
       </defs>
       ${sky}
-      <g stroke="${INK}" stroke-width="1" opacity=".28">${net}</g><g fill="${INK}" opacity=".45">${dots}</g>
+      ${T(`<g stroke="${INK}" stroke-width="1" opacity=".28">${net}</g><g fill="${INK}" opacity=".45">${dots}</g>`)}
       <g fill="#c7c9bc" opacity=".7" stroke="#9aa39b" stroke-width=".6">${far}</g>
       <g fill="#b3ab94" opacity=".8" stroke="#8a7d66" stroke-width=".8">${mid}</g>
-      <g filter="url(#hand)">${fill}${tower}${wh}</g>
+      <g filter="url(#hand)">${side}${T(fill + tower + wh)}</g>
+      ${T(whTop)}
       <rect x="0" y="${G}" width="${W}" height="20" fill="#8c7a63" stroke="${INK}" stroke-width="1.2"/>
-      <g fill="${INK}">${pillars}<rect x="0" y="${deckY}" width="${trackEnd}" height="10"/></g>
-      ${train}
+      <g fill="${INK}">${ext}<rect x="0" y="${deckY}" width="${OX}" height="10"/></g>
+      ${T(`<g fill="${INK}">${pillars}<rect x="0" y="${deckY}" width="${trackEnd}" height="10"/></g>${train}`)}
       ${lake}
-      ${labels}
+      ${T(labels)}
     </svg>`;
 
     const wrap = host.parentElement;
     if (wrap && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) * 0.4;
+  };
+  if (host && typeof PROJECTS !== 'undefined') {
+    let lastW = 0;
+    const sceneObs = new ResizeObserver(() => { const w = host.parentElement.clientWidth; if (Math.abs(w - lastW) > 40) { lastW = w; draw(); } });
+    sceneObs.observe(host.parentElement);
   }
 }
