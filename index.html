@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joseph Ruzicka portfolio</title>
+<meta name="claude:search" content="A personal portfolio site for a Chicago business analyst, with an illustrated Chicago skyline and a network of connected points across the top. The skyline is the menu: skyscrapers open projects, a warehouse holds workplace tools and elevated train cars link to contact pages. Project cards with screenshots and a list of workplace tools sit below. Also called a project showcase or developer portfolio.">
+<meta name="description" content="Business analyst in Chicago. AI tools, automation and web projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Top bar: name and links ===== -->
+<nav class="top">
+  <div class="topin">
+    <a class="mark" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.30,8.02 21.53,6.50 16.60,12.00 21.53,17.50 14.30,15.98 12.00,23.00 9.70,15.98 2.47,17.50 7.40,12.00 2.47,6.50 9.70,8.02" fill="#e4002b"/></svg>Joseph Ruzicka</a>
+    <div class="navlinks">
+      <a class="plain" href="#work">Work</a>
+      <a class="plain" href="#about">About</a>
+      <a class="navbtn" href="https://www.linkedin.com/in/joe-ruzicka">LinkedIn</a>
+      <a class="navbtn solid" href="assets/JRuzicka_Resume_2026.pdf">Resume</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Intro: edit your role, blurb and links here ===== -->
+<header class="hero">
+  <div class="intro">
+    <p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.30,8.02 21.53,6.50 16.60,12.00 21.53,17.50 14.30,15.98 12.00,23.00 9.70,15.98 2.47,17.50 7.40,12.00 2.47,6.50 9.70,8.02" fill="#e4002b"/></svg>Business analyst · Chicago</p>
+    <h1>Joseph Ruzicka</h1>
+    <p class="lede">I turn messy operational work into clear requirements, clean data and AI tools that people actually use.</p>
+  </div>
+  <div class="scenewrap"><div id="scene"></div></div>
+  <p class="scap"><span>Each skyscraper is a project, the warehouse holds my tools at Medline, and the train takes you to my LinkedIn, resume, GitHub or email.</span> <span class="swipe">Swipe to explore.</span></p>
+</header>
+
+<div id="work">
+
+<!-- ===== Projects: filled from data.js ===== -->
+<main id="projects" class="band work">
+  <div class="head">
+    <h2><span class="kicker">Side projects</span>Things I've built</h2>
+    <div class="chips" id="chips" role="toolbar" aria-label="Filter by category"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- ===== Grouped lists (projects with a "group" in data.js, e.g. Medline): filled from data.js ===== -->
+<section id="groups" class="band groups"></section>
+</div>
+
+<!-- ===== About and contact ===== -->
+<section id="about" class="band about">
+  <div class="cols">
+    <div>
+      <h2>About</h2>
+      <p>I'm an associate business analyst on an enterprise warehouse management system rollout at Medline, where I gather requirements, model processes, write test cases and query Oracle with SQL. Outside the day job I build automations and small tools, usually with AI as a pair programmer and always with a check on its output.</p>
+      <p>BS in Computer Science and MBA in Operations and Supply Chain, University of Alabama.</p>
+    </div>
+    <div class="contact">
+      <h2>Contact</h2>
+      <p><a href="mailto:josephruzicka01@gmail.com">josephruzicka01@gmail.com</a></p>
+      <p><a href="https://www.linkedin.com/in/joe-ruzicka">linkedin.com/in/joe-ruzicka</a></p>
+      <p><a href="assets/JRuzicka_Resume_2026.pdf">Download resume (PDF)</a></p>
+    </div>
+  </div>
+  <p class="foot"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12.00,1.00 14.30,8.02 21.53,6.50 16.60,12.00 21.53,17.50 14.30,15.98 12.00,23.00 9.70,15.98 2.47,17.50 7.40,12.00 2.47,6.50 9.70,8.02" fill="#e4002b"/></svg>© <span id="yr">2026</span> Joseph Ruzicka</p>
+</section>
+
+<dialog id="detail" aria-labelledby="d-title">
+  <div class="dbody" id="dbody"></div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
